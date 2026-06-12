@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESIC ARMO – Complaint Management System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1a5fa8;--blue-dark:#0e3d6e;--blue-light:#e8f0fb;
+  --green:#1e7d45;--green-light:#e6f5ec;
+  --orange:#c26a00;--orange-light:#fff3e0;
+  --red:#b52b2b;--red-light:#fdeaea;
+  --purple:#5b3a9e;--purple-light:#f0ebff;
+  --gray:#f5f6fa;--gray2:#e8eaf0;--gray3:#c5c8d4;--gray4:#7a7e8e;--gray5:#3a3d4a;
+  --border:#dde1ec;--shadow:0 2px 8px rgba(26,95,168,0.08);
+  --radius:10px;--radius-sm:6px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#eef1f8;color:var(--gray5);font-size:14px;min-height:100vh}
+
+/* ===== SETUP ===== */
+.setup-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#0e3d6e,#1a5fa8,#2e7dd1);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.setup-box{background:#fff;border-radius:18px;width:100%;max-width:680px;box-shadow:0 24px 64px rgba(0,0,0,0.3);overflow:hidden}
+.setup-header{background:linear-gradient(135deg,#0e3d6e,#1a5fa8);color:#fff;padding:22px 28px}
+.setup-header h1{font-size:19px;font-weight:700}
+.setup-header p{font-size:12px;opacity:0.8;margin-top:3px}
+.setup-tabs{display:flex;background:#f0f4fa;border-bottom:1px solid #dde1ec}
+.setup-tab{flex:1;padding:11px 6px;text-align:center;font-size:11px;font-weight:600;color:#7a7e8e;border-bottom:3px solid transparent;transition:all 0.2s}
+.setup-tab.active{color:#1a5fa8;border-bottom-color:#1a5fa8;background:#fff}
+.setup-tab.done{color:#1e7d45}
+.setup-body{padding:22px 28px}
+.setup-sec{display:none}.setup-sec.active{display:block}
+.setup-sec h2{font-size:15px;font-weight:700;margin-bottom:5px}
+.setup-sec p{font-size:12.5px;color:#7a7e8e;margin-bottom:16px}
+.setup-nav{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-top:1px solid #dde1ec;background:#f8f9fd}
+
+/* ===== LOGIN ===== */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0e3d6e,#1a5fa8,#2e7dd1);padding:20px}
+.login-card{background:#fff;border-radius:16px;width:100%;max-width:440px;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+.login-logo{text-align:center;margin-bottom:20px}
+.logo-circle{width:70px;height:70px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,#0e3d6e,#1a5fa8);border:3px solid rgba(255,255,255,0.3);text-align:center;line-height:1.2;padding:4px}
+.role-select-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.role-btn{padding:12px 8px;border:2px solid #dde1ec;border-radius:10px;text-align:center;cursor:pointer;transition:all 0.15s;background:#fff}
+.role-btn:hover{border-color:#1a5fa8;background:#e8f0fb}
+.role-btn.active{border-color:#1a5fa8;background:#1a5fa8;color:#fff}
+.role-btn .role-icon{font-size:24px;display:block;margin-bottom:5px}
+.role-btn .role-label{font-size:11.5px;font-weight:600}
+.divider{text-align:center;margin:14px 0;color:#c5c8d4;font-size:12px;position:relative}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:#dde1ec}
+.divider::before{left:0}.divider::after{right:0}
+.forgot-link{font-size:12px;color:#1a5fa8;cursor:pointer;text-decoration:underline;display:block;text-align:right;margin-top:4px}
+.register-link{text-align:center;margin-top:14px;font-size:12.5px;color:#7a7e8e}
+.register-link span{color:#1a5fa8;cursor:pointer;text-decoration:underline}
+
+/* ===== APP HEADER ===== */
+.app-header{background:linear-gradient(135deg,#0e3d6e,#1a5fa8);color:#fff;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(14,61,110,0.25)}
+.header-inner{display:flex;align-items:center;gap:14px;padding:10px 20px;max-width:1400px;margin:0 auto}
+.app-logo{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex-shrink:0;text-align:center;line-height:1.2;padding:4px}
+.header-titles{flex:1}
+.header-titles h1{font-size:15px;font-weight:700}
+.header-titles p{font-size:11px;opacity:0.75;margin-top:2px}
+.header-right{display:flex;align-items:center;gap:8px}
+.profile-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);border-radius:24px;padding:5px 12px 5px 5px;cursor:pointer}
+.profile-avatar{width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#1a5fa8;overflow:hidden;flex-shrink:0}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name{font-size:12px;font-weight:500;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notif-btn{width:34px;height:34px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;font-size:16px}
+.notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;background:#ff4d4d;border-radius:50%;border:1px solid #1a5fa8;display:none}
+.logout-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:5px 14px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:500}
+
+/* ===== NAV ===== */
+.nav-bar{background:#fff;border-bottom:1px solid var(--border);display:flex;overflow-x:auto;position:sticky;top:70px;z-index:99;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+.nav-bar::-webkit-scrollbar{height:3px}
+.nav-item{display:flex;align-items:center;gap:6px;padding:12px 16px;font-size:12.5px;font-weight:500;color:var(--gray4);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all 0.15s}
+.nav-item:hover{color:var(--blue);background:var(--blue-light)}
+.nav-item.active{color:var(--blue);border-bottom-color:var(--blue);background:var(--blue-light)}
+
+/* ===== LAYOUT ===== */
+.app-body{max-width:1400px;margin:0 auto;padding:18px 16px}
+.page{display:none}.page.active{display:block}
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.sec-header h2{font-size:16px;font-weight:700}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);margin-bottom:14px}
+.card-title{font-size:13px;font-weight:600;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--gray2);display:flex;align-items:center;gap:7px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ===== METRIC CARDS ===== */
+.metric-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+.metric-icon{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.metric-val{font-size:28px;font-weight:700;line-height:1}
+.metric-lbl{font-size:11px;color:var(--gray4);margin-top:2px}
+.mc-blue .metric-icon{background:var(--blue-light)}.mc-blue .metric-val{color:var(--blue)}
+.mc-orange .metric-icon{background:var(--orange-light)}.mc-orange .metric-val{color:var(--orange)}
+.mc-green .metric-icon{background:var(--green-light)}.mc-green .metric-val{color:var(--green)}
+.mc-red .metric-icon{background:var(--red-light)}.mc-red .metric-val{color:var(--red)}
+
+/* ===== BADGES ===== */
+.badge{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 9px;border-radius:20px}
+.b-pending{background:#fff3e0;color:#b55c00}.b-inprogress{background:#e8f0fb;color:#1a5fa8}
+.b-completed{background:#e6f5ec;color:#1a6e3a}.b-closed{background:#e6f5ec;color:#1a6e3a}
+.b-rejected{background:#fdeaea;color:#b52b2b}
+.b-civil{background:#f0ebff;color:#4a2b8a}.b-electrical{background:#fff3e0;color:#8a5500}
+.b-mechanical{background:#e6f5ec;color:#1a5e3a}.b-misc{background:#f5f6fa;color:#3a3d4a}
+.b-urgent{background:#fdeaea;color:#b52b2b}.b-mild{background:#fff3e0;color:#b55c00}
+.b-timetaking{background:#e8f0fb;color:#1a5fa8}
+.b-admin{background:#e8f0fb;color:#1a5fa8}.b-officer{background:#f0ebff;color:#5b3a9e}
+.b-user{background:#e6f5ec;color:#1e7d45}.b-contractor{background:#fff3e0;color:#c26a00}
+
+/* ===== FORMS ===== */
+.fg{margin-bottom:13px}
+.fg label{display:block;font-size:12px;font-weight:500;color:var(--gray4);margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;background:#fff;color:var(--gray5);transition:border 0.15s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,95,168,0.1)}
+.fg textarea{height:75px;resize:vertical}
+.info-box{background:#e8f0fb;border:1px solid #b5d0f0;border-radius:8px;padding:11px 14px;font-size:12.5px;color:#1a3f6e;margin-bottom:14px}
+.warn-box{background:#fff3e0;border:1px solid #f5c899;border-radius:8px;padding:11px 14px;font-size:12.5px;color:#7a3c00;margin-bottom:14px}
+.success-box{background:#e6f5ec;border:1px solid #a3d9b5;border-radius:8px;padding:11px 14px;font-size:12.5px;color:#0e4d26;margin-bottom:14px}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:#fff;color:var(--gray5);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s}
+.btn:hover{background:var(--gray)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn-primary:hover{background:var(--blue-dark)}
+.btn-success{background:var(--green);color:#fff;border-color:var(--green)}.btn-success:hover{background:#145c32}
+.btn-danger{background:var(--red);color:#fff;border-color:var(--red)}.btn-danger:hover{background:#8c1e1e}
+.btn-warn{background:var(--orange);color:#fff;border-color:var(--orange)}
+.btn-sm{padding:5px 11px;font-size:12px}.btn-xs{padding:3px 8px;font-size:11px}
+
+/* ===== TABLE ===== */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead{background:var(--gray)}
+th{padding:10px 12px;text-align:left;font-weight:600;color:var(--gray4);font-size:11.5px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--gray2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8f9fd}
+
+/* ===== PBAR ===== */
+.pbar-wrap{margin-bottom:10px}
+.pbar-lbl{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px}
+.pbar{height:7px;background:var(--gray2);border-radius:4px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:4px;transition:width 0.5s}
+
+/* ===== COMPLAINT CARD ===== */
+.cc{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;transition:box-shadow 0.15s}
+.cc:hover{box-shadow:0 4px 16px rgba(26,95,168,0.1)}
+.cc-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.cc-id{font-size:11px;color:var(--blue);font-weight:700;margin-bottom:2px}
+.cc-desc{font-size:13px;font-weight:500}
+.cc-meta{font-size:11px;color:var(--gray4);display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.cc-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--gray2)}
+
+/* ===== TIMELINE ===== */
+.tl{border-left:2px solid var(--blue-light);padding-left:18px;margin-left:8px}
+.tl-item{position:relative;margin-bottom:12px}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--blue);position:absolute;left:-24px;top:4px;border:2px solid #fff;box-shadow:0 0 0 2px var(--blue)}
+.tl-dot.done{background:var(--green);box-shadow:0 0 0 2px var(--green)}
+.tl-dot.act{background:var(--orange);box-shadow:0 0 0 2px var(--orange)}
+.tl-dot.rej{background:var(--red);box-shadow:0 0 0 2px var(--red)}
+
+/* ===== STATUS STEPS ===== */
+.steps{display:flex;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);margin-bottom:16px}
+.step{flex:1;padding:9px 6px;text-align:center;font-size:11px;font-weight:600;background:var(--gray);color:var(--gray4);border-right:1px solid var(--border)}
+.step:last-child{border-right:none}
+.step.done{background:var(--green-light);color:var(--green)}
+.step.act{background:var(--blue-light);color:var(--blue)}
+
+/* ===== UPLOAD ===== */
+.upload-zone{border:2px dashed var(--gray3);border-radius:var(--radius-sm);padding:18px;text-align:center;cursor:pointer;background:var(--gray);transition:all 0.15s}
+.upload-zone:hover{border-color:var(--blue);background:var(--blue-light)}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius);width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,0.2)}
+.modal-hdr{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1}
+.modal-hdr h3{font-size:14px;font-weight:700}
+.modal-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--gray4);padding:2px 8px}
+.modal-close:hover{color:var(--red)}
+.modal-body{padding:20px}
+.modal-footer{padding:13px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+/* ===== NOTIF PANEL ===== */
+.notif-panel{position:fixed;top:70px;right:16px;width:300px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,0.12);z-index:200;display:none;max-height:380px;overflow-y:auto}
+.notif-hdr{padding:11px 15px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+.notif-item{padding:11px 15px;border-bottom:1px solid var(--gray2);display:flex;gap:10px;align-items:flex-start;font-size:12px}
+.notif-item:hover{background:var(--gray)}
+
+/* ===== PROFILE PAGE ===== */
+.profile-pic-big{width:90px;height:90px;border-radius:50%;background:var(--blue-light);border:3px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:var(--blue);overflow:hidden;cursor:pointer;margin:0 auto 12px}
+.profile-pic-big img{width:100%;height:100%;object-fit:cover}
+
+/* ===== DYNAMIC LIST ===== */
+.dyn-list{border:1.5px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.dyn-item{display:flex;align-items:center;padding:10px 12px;border-bottom:1px solid var(--gray2);gap:10px;background:#fff}
+.dyn-item:last-child{border:none}
+.dyn-item:hover{background:#f8f9fd}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:20px;right:20px;color:#fff;padding:12px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:400;display:none;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,0.2);max-width:320px}
+
+/* ===== FILTER BAR ===== */
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filter-bar select,.filter-bar input{padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;background:#fff}
+.filter-bar input{width:190px}
+
+/* ===== OTP INPUT ===== */
+.otp-wrap{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.otp-input{width:46px;height:50px;text-align:center;font-size:20px;font-weight:700;border:2px solid var(--border);border-radius:8px;color:var(--blue)}
+.otp-input:focus{outline:none;border-color:var(--blue)}
+
+/* ===== USER CARD ===== */
+.user-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.u-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;overflow:hidden}
+.u-avatar img{width:100%;height:100%;object-fit:cover}
+
+.overdue-alert{background:var(--red-light);border:1px solid #f5c0c0;border-radius:var(--radius-sm);padding:10px 14px;font-size:12.5px;color:var(--red);display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+
+@media(max-width:768px){.grid-4{grid-template-columns:1fr 1fr}.grid-3{grid-template-columns:1fr}.grid-2{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.steps{flex-wrap:wrap}}
+@media print{.app-header,.nav-bar,.btn,.filter-bar,.cc-actions,.notif-panel{display:none!important}.card{box-shadow:none}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<!-- ===================== SETUP WIZARD ===================== -->
+<div id="setup-overlay" class="setup-overlay" style="display:none">
+<div class="setup-box">
+  <div class="setup-header">
+    <h1>⚙️ ESIC ARMO — First Time Setup</h1>
+    <p>Configure your office details, admin accounts and contractors once — saved permanently</p>
+  </div>
+  <div class="setup-tabs">
+    <div class="setup-tab active" id="stab-1">1. Office</div>
+    <div class="setup-tab" id="stab-2">2. Admin</div>
+    <div class="setup-tab" id="stab-3">3. Contractors</div>
+    <div class="setup-tab" id="stab-4">4. Departments</div>
+    <div class="setup-tab" id="stab-5">5. Confirm</div>
+  </div>
+  <div class="setup-body">
+    <!-- STEP 1 -->
+    <div class="setup-sec active" id="ss-1">
+      <h2>🏥 Office / Hospital Details</h2>
+      <p>This information will appear in the header and all printed reports.</p>
+      <div class="fg"><label>Hospital / Office Name *</label><input type="text" id="s-oname" placeholder="e.g. ESIC Model Hospital, Chandigarh"></div>
+      <div class="g2">
+        <div class="fg"><label>City / Location *</label><input type="text" id="s-city" placeholder="Chandigarh, Punjab"></div>
+        <div class="fg"><label>Branch Code</label><input type="text" id="s-code" placeholder="CH-01"></div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label>Phone</label><input type="text" id="s-phone" placeholder="Office phone"></div>
+        <div class="fg"><label>Email</label><input type="text" id="s-email" placeholder="Official email"></div>
+      </div>
+    </div>
+    <!-- STEP 2 -->
+    <div class="setup-sec" id="ss-2">
+      <h2>👤 Admin / Engineer Accounts</h2>
+      <p>These accounts have full system access. Minimum 1 required.</p>
+      <div class="info-box">ℹ️ Admin can assign complaints, verify work, approve registrations and manage all settings.</div>
+      <div id="s-admin-list" class="dyn-list"></div>
+      <div style="margin-top:10px;padding:14px;background:#f8f9fd;border:1.5px dashed #dde1ec;border-radius:8px">
+        <div style="font-size:11.5px;font-weight:700;color:#7a7e8e;margin-bottom:10px">➕ ADD NEW ADMIN / ENGINEER</div>
+        <div class="g2">
+          <div class="fg"><label>Full Name *</label><input type="text" id="an-name" placeholder="Er. Rajesh Kumar"></div>
+          <div class="fg"><label>Designation</label><input type="text" id="an-desig" placeholder="ARMO / AE / JE"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>Login ID (Email) *</label><input type="text" id="an-login" placeholder="rajesh@esic.gov.in"></div>
+          <div class="fg"><label>Password *</label><input type="text" id="an-pass" placeholder="Min 6 characters"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>Role</label>
+            <select id="an-role"><option value="admin">Engineer / Admin (Full Access)</option><option value="officer">Office Head (View Only)</option></select>
+          </div>
+          <div class="fg"><label>Mobile</label><input type="text" id="an-mob" placeholder="10-digit mobile"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addSetupAdmin()">➕ Add Account</button>
+      </div>
+    </div>
+    <!-- STEP 3 -->
+    <div class="setup-sec" id="ss-3">
+      <h2>🔧 Contractors / Vendors</h2>
+      <p>Contractors will receive assigned complaints and update work progress.</p>
+      <div class="warn-box">⚠️ Contractor login only shows their assigned complaints — no access to other data.</div>
+      <div id="s-con-list" class="dyn-list"></div>
+      <div style="margin-top:10px;padding:14px;background:#f8f9fd;border:1.5px dashed #dde1ec;border-radius:8px">
+        <div style="font-size:11.5px;font-weight:700;color:#7a7e8e;margin-bottom:10px">➕ ADD CONTRACTOR</div>
+        <div class="g2">
+          <div class="fg"><label>Firm / Contractor Name *</label><input type="text" id="cn-name" placeholder="Sharma Civil Works"></div>
+          <div class="fg"><label>Work Category</label>
+            <select id="cn-cat"><option value="Civil">Civil</option><option value="Electrical">Electrical</option><option value="Mechanical">Mechanical</option><option value="All">All Categories</option></select>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>Contact Person</label><input type="text" id="cn-contact" placeholder="Contact name"></div>
+          <div class="fg"><label>Mobile</label><input type="text" id="cn-mob" placeholder="Mobile number"></div>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>Login ID *</label><input type="text" id="cn-login" placeholder="sharma@armo.in"></div>
+          <div class="fg"><label>Password *</label><input type="text" id="cn-pass" placeholder="Password"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addSetupContractor()">➕ Add Contractor</button>
+      </div>
+    </div>
+    <!-- STEP 4 -->
+    <div class="setup-sec" id="ss-4">
+      <h2>🏢 Departments / Wards</h2>
+      <p>These appear in the complaint form dropdown. Add or remove as needed.</p>
+      <div id="s-dept-list" class="dyn-list"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input type="text" id="s-new-dept" placeholder="Add new department" style="flex:1;padding:8px 11px;border:1.5px solid #dde1ec;border-radius:8px;font-size:13px;font-family:inherit">
+        <button class="btn btn-primary btn-sm" onclick="addSetupDept()">➕ Add</button>
+      </div>
+    </div>
+    <!-- STEP 5 -->
+    <div class="setup-sec" id="ss-5">
+      <h2>✅ Confirm Setup</h2>
+      <p>Review all details before launching. You can change everything later in Settings.</p>
+      <div id="s-confirm"></div>
+    </div>
+    <!-- STEP 6 SUCCESS -->
+    <div class="setup-sec" id="ss-6">
+      <div style="text-align:center;padding:20px">
+        <div style="font-size:60px;margin-bottom:14px">🎉</div>
+        <h2 style="font-size:22px;color:var(--green);margin-bottom:8px">System Ready!</h2>
+        <p style="font-size:13.5px;color:var(--gray4);margin-bottom:20px">Your ARMO Complaint Management System is configured and ready to use.</p>
+        <div id="s-creds" style="background:#f8f9fd;border:1px solid var(--border);border-radius:8px;padding:16px;text-align:left;margin-bottom:16px"></div>
+        <div class="success-box">✅ All data is saved in your browser. Next time this URL is opened, it will go directly to the Login page.</div>
+        <button class="btn btn-success" style="width:100%;justify-content:center;padding:12px;font-size:14px;margin-top:8px" onclick="launchApp()">🚀 Launch System</button>
+      </div>
+    </div>
+  </div>
+  <div class="setup-nav" id="setup-nav">
+    <span style="font-size:12px;color:var(--gray4)" id="s-step-lbl">Step 1 of 5</span>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-sm" id="s-prev" onclick="sPrev()" style="display:none">← Back</button>
+      <button class="btn btn-primary btn-sm" id="s-next" onclick="sNext()">Next →</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div id="login-page" class="login-wrap" style="display:none">
+<div class="login-card">
+  <div class="login-logo">
+    <div class="logo-circle" id="login-logo-txt">ESIC</div>
+    <h2 id="login-title" style="font-size:18px;font-weight:700;color:var(--gray5)">ARMO System</h2>
+    <p id="login-sub" style="font-size:12px;color:var(--gray4);margin-top:3px">Complaint Management System</p>
+  </div>
+
+  <!-- ROLE SELECT -->
+  <div id="login-main">
+    <p style="font-size:12px;color:var(--gray4);text-align:center;margin-bottom:10px;font-weight:600">SELECT YOUR ROLE</p>
+    <div class="role-select-grid">
+      <div class="role-btn active" onclick="selectRole(this,'admin')" id="rb-admin">
+        <span class="role-icon">⚙️</span>
+        <span class="role-label">Admin / Engineer</span>
+      </div>
+      <div class="role-btn" onclick="selectRole(this,'user')" id="rb-user">
+        <span class="role-icon">👤</span>
+        <span class="role-label">Staff / User</span>
+      </div>
+      <div class="role-btn" onclick="selectRole(this,'contractor')" id="rb-contractor">
+        <span class="role-icon">🔧</span>
+        <span class="role-label">Contractor</span>
+      </div>
+    </div>
+    <div class="fg"><label>Login ID / Email</label><input type="text" id="li-id" placeholder="Enter your login ID"></div>
+    <div class="fg">
+      <label>Password</label>
+      <input type="password" id="li-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+      <span class="forgot-link" onclick="showForgot()">Forgot Password?</span>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;font-size:14px" onclick="doLogin()">🔒 Login</button>
+    <div class="register-link">New staff member? <span onclick="openRegisterModal()">Register here</span> (Admin approval required)</div>
+  </div>
+
+  <!-- FORGOT PASSWORD -->
+  <div id="forgot-sec" style="display:none">
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:32px">🔐</div>
+      <h3 style="font-size:16px;font-weight:700;margin-top:8px">Reset Password</h3>
+      <p style="font-size:12px;color:var(--gray4)">Enter your login ID to receive OTP</p>
+    </div>
+    <div id="forgot-step1">
+      <div class="fg"><label>Your Login ID / Email</label><input type="text" id="fp-id" placeholder="Enter your login ID"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="sendOTP()">📱 Send OTP</button>
+    </div>
+    <div id="forgot-step2" style="display:none">
+      <div class="success-box">✅ OTP sent! (Demo: use <strong>1234</strong>)</div>
+      <p style="font-size:12.5px;color:var(--gray4);text-align:center;margin-bottom:8px">Enter 4-digit OTP</p>
+      <div class="otp-wrap">
+        <input class="otp-input" maxlength="1" id="otp1" oninput="otpNext(this,'otp2')">
+        <input class="otp-input" maxlength="1" id="otp2" oninput="otpNext(this,'otp3')">
+        <input class="otp-input" maxlength="1" id="otp3" oninput="otpNext(this,'otp4')">
+        <input class="otp-input" maxlength="1" id="otp4" oninput="otpNext(this,null)">
+      </div>
+      <div class="g2">
+        <div class="fg"><label>New Password</label><input type="password" id="fp-newpass" placeholder="New password"></div>
+        <div class="fg"><label>Confirm Password</label><input type="password" id="fp-confpass" placeholder="Confirm password"></div>
+      </div>
+      <button class="btn btn-success" style="width:100%;justify-content:center" onclick="resetPassword()">✅ Reset Password</button>
+    </div>
+    <div style="text-align:center;margin-top:12px"><span style="font-size:12px;color:var(--blue);cursor:pointer" onclick="backToLogin()">← Back to Login</span></div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="main-app" style="display:none">
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="header-inner">
+    <div class="app-logo" id="app-logo-el">ESIC</div>
+    <div class="header-titles">
+      <h1 id="app-title-el">ARMO Complaint Management System</h1>
+      <p id="app-sub-el">Employees' State Insurance Corporation</p>
+    </div>
+    <div class="header-right">
+      <div class="notif-btn" onclick="toggleNotif()">🔔<div class="notif-dot" id="notif-dot"></div></div>
+      <div class="profile-btn" onclick="showPage('profile',null)">
+        <div class="profile-avatar" id="hdr-avatar">?</div>
+        <span class="profile-name" id="hdr-name">User</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-bar" id="main-nav">
+  <div class="nav-item active" onclick="showPage('dashboard',this)">📊 Dashboard</div>
+  <div class="nav-item" onclick="showPage('complaints',this)">📋 All Complaints</div>
+  <div class="nav-item" onclick="showPage('new-complaint',this)" id="nav-new">➕ New Complaint</div>
+  <div class="nav-item" onclick="showPage('approvals',this)" id="nav-approvals">✅ Review & Assign</div>
+  <div class="nav-item" onclick="showPage('contractor-view',this)" id="nav-contractor">🔧 My Jobs</div>
+  <div class="nav-item" onclick="showPage('registrations',this)" id="nav-reg">👥 Registrations</div>
+  <div class="nav-item" onclick="showPage('reports',this)">📈 Reports</div>
+  <div class="nav-item" onclick="showPage('settings',this)" id="nav-settings">⚙️ Settings</div>
+  <div class="nav-item" onclick="showPage('profile',this)">👤 My Profile</div>
+</div>
+
+<!-- NOTIF PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-hdr">🔔 Notifications <button onclick="clearNotifs()" style="background:none;border:none;font-size:11px;color:var(--blue);cursor:pointer">Clear all</button></div>
+  <div id="notif-list"></div>
+</div>
+
+<div class="app-body">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="sec-header">
+    <h2 id="dash-welcome">Dashboard</h2>
+    <span style="font-size:12px;color:var(--gray4)" id="dash-date"></span>
+  </div>
+  <div class="grid-4" id="metric-grid"></div>
+  <div class="grid-2">
+    <div class="card"><div class="card-title">📁 Category Breakdown</div><div id="cat-bd"></div></div>
+    <div class="card"><div class="card-title">⚡ Priority Status</div><div id="pri-bd"></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-title">🕐 Recent Complaints</div><div id="recent-cc"></div></div>
+    <div class="card"><div class="card-title">🏗️ Contractor Performance</div><div id="con-perf"></div></div>
+  </div>
+  <div class="card"><div class="card-title">⚠️ Overdue Complaints</div><div id="overdue-sec"></div></div>
+</div>
+
+<!-- ALL COMPLAINTS -->
+<div class="page" id="page-complaints">
+  <div class="sec-header">
+    <h2>All Complaints</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-success btn-sm" onclick="downloadCSV()">⬇ Export CSV</button>
+      <button class="btn btn-sm" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <input type="text" placeholder="🔍 Search..." id="cf-search" oninput="renderComplaints()">
+    <select id="cf-status" onchange="renderComplaints()"><option value="">All Status</option><option>Pending</option><option>In Progress</option><option>Completed</option><option>Verified & Closed</option><option>Rejected</option></select>
+    <select id="cf-cat" onchange="renderComplaints()"><option value="">All Categories</option><option>Civil</option><option>Electrical</option><option>Mechanical</option><option>Miscellaneous</option></select>
+    <select id="cf-pri" onchange="renderComplaints()"><option value="">All Priorities</option><option>Urgent</option><option>Mild</option><option>Time Taking</option></select>
+  </div>
+  <div id="complaints-list"></div>
+</div>
+
+<!-- NEW COMPLAINT -->
+<div class="page" id="page-new-complaint">
+  <div class="sec-header"><h2>Lodge New Complaint</h2></div>
+  <div class="card" style="max-width:640px">
+    <div class="card-title">📝 Complaint Details</div>
+    <div class="g2">
+      <div class="fg"><label>Category *</label>
+        <select id="nc-cat"><option value="">-- Select --</option><option>Civil</option><option>Electrical</option><option>Mechanical</option><option>Miscellaneous</option></select>
+      </div>
+      <div class="fg"><label>Department *</label><select id="nc-dept"><option value="">-- Select --</option></select></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>Block / Building *</label><input type="text" id="nc-block" placeholder="e.g. Block A, Main Building"></div>
+      <div class="fg"><label>Room / Location *</label><input type="text" id="nc-room" placeholder="e.g. Room 203"></div>
+    </div>
+    <div class="fg"><label>Problem Description *</label><textarea id="nc-desc" placeholder="Describe the issue in detail..."></textarea></div>
+    <div class="g2">
+      <div class="fg"><label>Priority</label>
+        <select id="nc-pri"><option value="Mild">Mild (7 days)</option><option value="Urgent">Urgent (3 days)</option><option value="Time Taking">Time Taking (45 days)</option></select>
+      </div>
+      <div class="fg"><label>Contact / Extension</label><input type="text" id="nc-contact" placeholder="Phone / Ext"></div>
+    </div>
+    <div class="fg"><label>Upload Photo (optional)</label>
+      <div class="upload-zone" onclick="document.getElementById('nc-photo').click()">
+        <div style="font-size:26px">📷</div>
+        <p id="nc-photo-lbl" style="font-size:12px;color:var(--gray4);margin-top:4px">Click to upload photo</p>
+        <input type="file" id="nc-photo" accept="image/*" style="display:none" onchange="handlePhoto('nc-photo','nc-photo-lbl')">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn btn-primary" onclick="submitComplaint()">📤 Submit Complaint</button>
+      <button class="btn" onclick="clearCF()">✖ Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPROVALS -->
+<div class="page" id="page-approvals">
+  <div class="sec-header"><h2>Review & Assign Complaints</h2></div>
+  <div id="approval-list"></div>
+</div>
+
+<!-- CONTRACTOR VIEW -->
+<div class="page" id="page-contractor-view">
+  <div class="sec-header"><h2>My Assigned Jobs</h2></div>
+  <div id="contractor-jobs"></div>
+</div>
+
+<!-- REGISTRATIONS -->
+<div class="page" id="page-registrations">
+  <div class="sec-header"><h2>Staff Registration Requests</h2><span id="reg-pending-lbl" style="font-size:12px;color:var(--orange)"></span></div>
+  <div id="reg-list"></div>
+</div>
+
+<!-- REPORTS -->
+<div class="page" id="page-reports">
+  <div class="sec-header">
+    <h2>Reports & Analytics</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-success btn-sm" onclick="downloadCSV()">⬇ Export All CSV</button>
+      <button class="btn btn-sm" onclick="downloadJSON()">⬇ JSON Backup</button>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="card"><div class="card-title">🏢 Department-wise</div><div id="rpt-dept"></div></div>
+    <div class="card"><div class="card-title">📁 Category-wise</div><div id="rpt-cat"></div></div>
+    <div class="card"><div class="card-title">⚡ Priority-wise</div><div id="rpt-pri"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🔍 Custom Export</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+      <div class="fg" style="margin:0"><label>From Date</label><input type="date" id="exp-from" style="width:145px"></div>
+      <div class="fg" style="margin:0"><label>To Date</label><input type="date" id="exp-to" style="width:145px"></div>
+      <div class="fg" style="margin:0"><label>Status</label><select id="exp-st" style="width:140px"><option value="">All</option><option>Pending</option><option>In Progress</option><option>Completed</option><option>Verified & Closed</option></select></div>
+      <button class="btn btn-primary btn-sm" onclick="downloadFiltered()">⬇ Export</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="sec-header"><h2>⚙️ System Settings</h2><span style="font-size:12px;color:var(--gray4)">Admin access only</span></div>
+
+  <div class="card">
+    <div class="card-title">🏥 Office Information</div>
+    <div class="g2">
+      <div class="fg"><label>Hospital / Office Name</label><input type="text" id="set-oname"></div>
+      <div class="fg"><label>City / Location</label><input type="text" id="set-city"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label>Branch Code</label><input type="text" id="set-code"></div>
+      <div class="fg"><label>Phone</label><input type="text" id="set-phone"></div>
+    </div>
+    <div class="fg"><label>Email</label><input type="text" id="set-email"></div>
+    <button class="btn btn-primary btn-sm" onclick="saveOffice()">💾 Save Office Info</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">👥 User Accounts Management</div>
+    <div id="settings-users"></div>
+    <div style="margin-top:14px;padding:14px;background:#f8f9fd;border:1.5px dashed #dde1ec;border-radius:8px">
+      <div style="font-size:11.5px;font-weight:700;color:var(--gray4);margin-bottom:10px">➕ ADD NEW ACCOUNT</div>
+      <div class="g2">
+        <div class="fg"><label>Full Name *</label><input type="text" id="sa-name" placeholder="Full name"></div>
+        <div class="fg"><label>Login ID *</label><input type="text" id="sa-login" placeholder="email or custom ID"></div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label>Password *</label><input type="text" id="sa-pass" placeholder="Password"></div>
+        <div class="fg"><label>Role *</label>
+          <select id="sa-role"><option value="admin">Admin / Engineer</option><option value="officer">Office Head</option><option value="user">Staff / User</option><option value="contractor">Contractor</option></select>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label>Designation</label><input type="text" id="sa-desig" placeholder="ARMO/AE/JE/Nurse etc."></div>
+        <div class="fg"><label>Mobile</label><input type="text" id="sa-mob" placeholder="Mobile number"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="addUserSettings()">➕ Add Account</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏢 Department Management</div>
+    <div id="settings-depts"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input type="text" id="set-ndept" placeholder="Add new department" style="flex:1;padding:8px 11px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit">
+      <button class="btn btn-primary btn-sm" onclick="addDeptSettings()">➕ Add</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔄 Data Management</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-sm" onclick="downloadCSV()">⬇ Export Complaints</button>
+      <button class="btn btn-sm" onclick="downloadActivityLog()">⬇ Activity Log</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmReset()">🗑️ Reset All Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="page-profile">
+  <div class="sec-header"><h2>👤 My Profile</h2></div>
+  <div class="card" style="max-width:500px;margin:0 auto">
+    <div style="text-align:center;margin-bottom:20px">
+      <div class="profile-pic-big" id="profile-pic-big" onclick="document.getElementById('pp-upload').click()" title="Click to change photo">
+        <span id="pp-initials">?</span>
+      </div>
+      <input type="file" id="pp-upload" accept="image/*" style="display:none" onchange="uploadProfilePic(this)">
+      <p style="font-size:11.5px;color:var(--gray4)">Click photo to change</p>
+    </div>
+    <div class="fg"><label>Full Name</label><input type="text" id="pf-name" placeholder="Your full name"></div>
+    <div class="fg"><label>Designation</label><input type="text" id="pf-desig" placeholder="Your designation"></div>
+    <div class="fg"><label>Mobile</label><input type="text" id="pf-mob" placeholder="Mobile number"></div>
+    <div class="fg"><label>Email</label><input type="text" id="pf-email" placeholder="Email address"></div>
+    <div style="border-top:1px solid var(--gray2);margin-top:4px;padding-top:14px">
+      <div style="font-size:12.5px;font-weight:600;color:var(--gray4);margin-bottom:10px">🔒 Change Password</div>
+      <div class="g2">
+        <div class="fg"><label>Current Password</label><input type="password" id="pf-curpass" placeholder="Current password"></div>
+        <div class="fg"><label>New Password</label><input type="password" id="pf-newpass" placeholder="New password"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="saveProfile()" style="width:100%;justify-content:center;margin-top:4px">💾 Save Profile</button>
+  </div>
+</div>
+
+</div><!-- app-body -->
+</div><!-- main-app -->
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="dm-title">Complaint Details</h3><button class="modal-close" onclick="closeModal('detail-modal')">✕</button></div>
+    <div class="modal-body" id="dm-body"></div>
+    <div class="modal-footer" id="dm-footer"></div>
+  </div>
+</div>
+
+<!-- ASSIGN MODAL -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3>Assign Complaint to Contractor</h3><button class="modal-close" onclick="closeModal('assign-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label>Select Contractor *</label><select id="am-con"></select></div>
+      <div class="fg"><label>Set Priority *</label>
+        <select id="am-pri"><option value="Urgent">🔴 Urgent — 0 to 3 days</option><option value="Mild">🟡 Mild — 7 days</option><option value="Time Taking">🔵 Time Taking — up to 45 days</option></select>
+      </div>
+      <div class="fg"><label>Instructions for Contractor</label><textarea id="am-rem" placeholder="Work instructions, special notes..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('assign-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmAssign()">✅ Assign & Notify</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS MODAL -->
+<div class="modal-overlay" id="progress-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3>Update Work Progress</h3><button class="modal-close" onclick="closeModal('progress-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label>Status</label>
+        <select id="pm-status"><option value="In Progress">Work In Progress</option><option value="Completed">Mark as Completed</option></select>
+      </div>
+      <div class="fg"><label>Work Done / Remarks</label><textarea id="pm-rem" placeholder="Describe work done..."></textarea></div>
+      <div class="fg"><label>Materials Used</label><input type="text" id="pm-mat" placeholder="e.g. 2 tubes, 1 switch, 5m wire"></div>
+      <div class="fg"><label>Upload Work Photo</label>
+        <div class="upload-zone" onclick="document.getElementById('pm-photo').click()">
+          <div style="font-size:22px">📷</div>
+          <p id="pm-photo-lbl" style="font-size:12px;color:var(--gray4)">Click to upload work photo</p>
+          <input type="file" id="pm-photo" accept="image/*" style="display:none" onchange="handlePhoto('pm-photo','pm-photo-lbl')">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('progress-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmProgress()">💾 Save Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal-overlay" id="register-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3>Staff Registration Request</h3><button class="modal-close" onclick="closeModal('register-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="info-box">ℹ️ Your account will be activated only after Admin approval.</div>
+      <div class="g2">
+        <div class="fg"><label>Full Name *</label><input type="text" id="rm-name"></div>
+        <div class="fg"><label>Employee ID *</label><input type="text" id="rm-empid"></div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label>Department *</label><select id="rm-dept"><option value="">-- Select --</option></select></div>
+        <div class="fg"><label>Designation</label><input type="text" id="rm-desig" placeholder="Doctor/Nurse/Clerk"></div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label>Mobile *</label><input type="text" id="rm-mob"></div>
+        <div class="fg"><label>Desired Login ID</label><input type="text" id="rm-lid" placeholder="email or custom ID"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('register-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitReg()">📤 Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-icon">✅</span> <span id="toast-msg"></span></div>
+
+<script>
+// ================================================
+// DATA — localStorage
+// ================================================
+const S=(k,v)=>{try{localStorage.setItem('armo_'+k,JSON.stringify(v))}catch(e){}};
+const L=(k,d)=>{try{const v=localStorage.getItem('armo_'+k);return v!=null?JSON.parse(v):d}catch(e){return d}};
+
+let APP={
+  office:L('office',{name:'',city:'',code:'',phone:'',email:''}),
+  users:L('users',[]),
+  departments:L('departments',['OPD','IPD Ward','Emergency','Operation Theatre','ICU','Lab/Pathology','Radiology','Pharmacy','Administration','Canteen','Security','Store']),
+  complaints:L('complaints',[]),
+  registrations:L('registrations',[]),
+  activityLog:L('activityLog',[]),
+  notifications:L('notifications',[]),
+  setupDone:L('setupDone',false),
+  nextId:L('nextId',1),
+};
+
+function SA(){
+  S('office',APP.office);S('users',APP.users);S('departments',APP.departments);
+  S('complaints',APP.complaints);S('registrations',APP.registrations);
+  S('activityLog',APP.activityLog);S('notifications',APP.notifications);
+  S('setupDone',APP.setupDone);S('nextId',APP.nextId);
+}
+
+let CU=null; // current user
+let ACI=null; // active complaint id
+let NV=false; // notif visible
+const DL={Urgent:3,Mild:7,'Time Taking':45};
+const RL={admin:'Admin/Engineer',officer:'Office Head',user:'Staff/User',contractor:'Contractor'};
+const RI={admin:'⚙️',officer:'🏛️',user:'👤',contractor:'🔧'};
+
+// ================================================
+// BOOT
+// ================================================
+window.onload=()=>{
+  if(!APP.setupDone){bootSetup();}
+  else{bootLogin();}
+};
+
+function bootSetup(){
+  document.getElementById('setup-overlay').style.display='flex';
+  initSetupDepts();
+}
+
+function bootLogin(){
+  document.getElementById('login-page').style.display='flex';
+  const o=APP.office;
+  const abbr=(o.name||'ESIC').split(' ').filter(w=>w).map(w=>w[0]).join('').substring(0,5)||'ESIC';
+  document.getElementById('login-logo-txt').textContent=abbr;
+  document.getElementById('login-title').textContent=o.name||'ARMO System';
+  document.getElementById('login-sub').textContent=(o.city?o.city+' | ':'')+' Complaint Management System';
+  fillDepts(['rm-dept']);
+}
+
+// ================================================
+// SETUP WIZARD
+// ================================================
+let sStep=1;
+let sAdmins=[];
+let sCons=[];
+let sDepts=['OPD','IPD Ward','Emergency','Operation Theatre','ICU','Lab/Pathology','Radiology','Pharmacy','Administration','Canteen','Security','Store'];
+
+function initSetupDepts(){renderSDepts();}
+
+function sNext(){
+  if(sStep===1){
+    if(!document.getElementById('s-oname').value.trim()){showToast('Office name is required','error');return;}
+  }
+  if(sStep===2&&sAdmins.length===0){showToast('Add at least one Admin/Engineer account','error');return;}
+  if(sStep===5){finalizeSetup();return;}
+  sStep++;goStep(sStep);
+}
+
+function sPrev(){sStep--;goStep(sStep);}
+
+function goStep(n){
+  for(let i=1;i<=6;i++){
+    const s=document.getElementById('ss-'+i);if(s)s.classList.toggle('active',i===n);
+    const t=document.getElementById('stab-'+i);if(t){t.classList.toggle('active',i===n);if(i<n)t.classList.add('done');}
+  }
+  document.getElementById('s-step-lbl').textContent=n<=5?'Step '+n+' of 5':'';
+  document.getElementById('s-prev').style.display=n>1&&n<6?'inline-flex':'none';
+  document.getElementById('s-next').style.display=n<6?'inline-flex':'none';
+  document.getElementById('s-next').textContent=n===5?'✅ Complete Setup':'Next →';
+  if(n===5)buildConfirm();
+}
+
+function addSetupAdmin(){
+  const name=document.getElementById('an-name').value.trim();
+  const login=document.getElementById('an-login').value.trim();
+  const pass=document.getElementById('an-pass').value.trim();
+  const role=document.getElementById('an-role').value;
+  const desig=document.getElementById('an-desig').value.trim();
+  const mob=document.getElementById('an-mob').value.trim();
+  if(!name||!login||!pass){showToast('Name, Login ID and Password are required','error');return;}
+  if(sAdmins.find(a=>a.login===login)){showToast('Login ID already used','error');return;}
+  sAdmins.push({name,login,pass,role,desig,mobile:mob});
+  renderSAdmins();
+  ['an-name','an-desig','an-login','an-pass','an-mob'].forEach(id=>document.getElementById(id).value='');
+  showToast(name+' added','success');
+}
+
+function renderSAdmins(){
+  const el=document.getElementById('s-admin-list');
+  el.innerHTML=sAdmins.length?sAdmins.map((a,i)=>`
+    <div class="dyn-item">
+      <div class="u-avatar" style="background:#e8f0fb;color:#1a5fa8;font-size:16px">${RI[a.role]}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600">${a.name} <span class="badge b-${a.role}">${RL[a.role]}</span></div>
+      <div style="font-size:11px;color:var(--gray4)">Login: ${a.login} | Pass: ${a.pass}${a.desig?' | '+a.desig:''}</div></div>
+      <button class="btn btn-danger btn-xs" onclick="sAdmins.splice(${i},1);renderSAdmins()">✕</button>
+    </div>`).join(''):'<div style="padding:14px;text-align:center;font-size:12.5px;color:var(--gray4)">No accounts added yet</div>';
+}
+
+function addSetupContractor(){
+  const name=document.getElementById('cn-name').value.trim();
+  const login=document.getElementById('cn-login').value.trim();
+  const pass=document.getElementById('cn-pass').value.trim();
+  const cat=document.getElementById('cn-cat').value;
+  if(!name||!login||!pass){showToast('Name, Login ID and Password are required','error');return;}
+  sCons.push({name,login,pass,cat,contact:document.getElementById('cn-contact').value.trim(),mobile:document.getElementById('cn-mob').value.trim(),role:'contractor'});
+  renderSCons();
+  ['cn-name','cn-contact','cn-mob','cn-login','cn-pass'].forEach(id=>document.getElementById(id).value='');
+  showToast(name+' added','success');
+}
+
+function renderSCons(){
+  const el=document.getElementById('s-con-list');
+  el.innerHTML=sCons.length?sCons.map((c,i)=>`
+    <div class="dyn-item">
+      <div class="u-avatar" style="background:#fff3e0;color:#c26a00;font-size:16px">🔧</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600">${c.name} <span class="badge b-contractor">${c.cat}</span></div>
+      <div style="font-size:11px;color:var(--gray4)">Login: ${c.login} | Pass: ${c.pass}${c.contact?' | '+c.contact:''}</div></div>
+      <button class="btn btn-danger btn-xs" onclick="sCons.splice(${i},1);renderSCons()">✕</button>
+    </div>`).join(''):'<div style="padding:14px;text-align:center;font-size:12.5px;color:var(--gray4)">No contractors added (optional — can add later in Settings)</div>';
+}
+
+function addSetupDept(){
+  const v=document.getElementById('s-new-dept').value.trim();
+  if(!v||sDepts.includes(v)){showToast(v?'Already exists':'Enter department name','error');return;}
+  sDepts.push(v);renderSDepts();document.getElementById('s-new-dept').value='';
+}
+
+function renderSDepts(){
+  const el=document.getElementById('s-dept-list');
+  if(!el)return;
+  el.innerHTML=sDepts.map((d,i)=>`
+    <div class="dyn-item"><div style="flex:1;font-size:13px">🏢 ${d}</div>
+    <button class="btn btn-danger btn-xs" onclick="sDepts.splice(${i},1);renderSDepts()">✕ Remove</button></div>`).join('');
+}
+
+function buildConfirm(){
+  document.getElementById('s-confirm').innerHTML=`
+    <div style="background:#f8f9fd;border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px">
+      <div style="font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:8px">🏥 Office</div>
+      <div style="font-size:12.5px">Name: <strong>${document.getElementById('s-oname').value}</strong></div>
+      <div style="font-size:12.5px">City: <strong>${document.getElementById('s-city').value||'—'}</strong></div>
+    </div>
+    <div style="background:#f8f9fd;border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px">
+      <div style="font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:8px">👤 Admin Accounts (${sAdmins.length})</div>
+      ${sAdmins.map(a=>`<div style="font-size:12.5px;padding:4px 0;border-bottom:1px solid #eee">${a.name} — ${RL[a.role]} | Login: <code>${a.login}</code></div>`).join('')}
+    </div>
+    <div style="background:#f8f9fd;border:1px solid var(--border);border-radius:8px;padding:14px">
+      <div style="font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:8px">🔧 Contractors (${sCons.length})</div>
+      ${sCons.length?sCons.map(c=>`<div style="font-size:12.5px;padding:4px 0;border-bottom:1px solid #eee">${c.name} — ${c.cat} | Login: <code>${c.login}</code></div>`).join(''):'<span style="font-size:12px;color:var(--gray4)">None added</span>'}
+    </div>`;
+}
+
+function finalizeSetup(){
+  APP.office={name:document.getElementById('s-oname').value.trim(),city:document.getElementById('s-city').value.trim(),code:document.getElementById('s-code').value.trim(),phone:document.getElementById('s-phone').value.trim(),email:document.getElementById('s-email').value.trim()};
+  APP.users=[...sAdmins,...sCons];
+  APP.departments=sDepts;
+  APP.setupDone=true;
+  SA();
+  goStep(6);
+  document.getElementById('setup-nav').style.display='none';
+  document.getElementById('s-creds').innerHTML=`<div style="font-size:11.5px;font-weight:700;color:var(--gray4);margin-bottom:10px">📸 TAKE SCREENSHOT OF LOGIN CREDENTIALS</div>`+APP.users.map(u=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:12.5px"><span>${u.name} (${RL[u.role]||u.role})</span><span style="font-family:monospace;color:var(--blue)">${u.login} / ${u.pass}</span></div>`).join('');
+}
+
+function launchApp(){document.getElementById('setup-overlay').style.display='none';bootLogin();}
+
+// ================================================
+// AUTH
+// ================================================
+let selRole='admin';
+function selectRole(el,role){
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');selRole=role;
+}
+
+function doLogin(){
+  const id=document.getElementById('li-id').value.trim();
+  const pass=document.getElementById('li-pass').value.trim();
+  if(!id||!pass){showToast('Enter login ID and password','error');return;}
+  const u=APP.users.find(x=>x.login===id&&x.pass===pass);
+  if(!u){showToast('Invalid login ID or password','error');return;}
+  if(u.role!==selRole&&!(selRole==='admin'&&u.role==='officer')){showToast('Wrong role selected for this account','error');return;}
+  CU=u;
+  document.getElementById('login-page').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  updateHeader();
+  adjustNav();
+  fillDepts(['nc-dept','rm-dept']);
+  renderDashboard();
+  renderNotifs();
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('dash-welcome').textContent='Welcome, '+CU.name;
+  logAct('Login','—','Logged in as '+RL[CU.role]);
+}
+
+function doLogout(){
+  CU=null;
+  document.getElementById('main-app').style.display='none';
+  document.getElementById('login-page').style.display='flex';
+  document.getElementById('li-id').value='';
+  document.getElementById('li-pass').value='';
+}
+
+function updateHeader(){
+  const o=APP.office;
+  const abbr=(o.name||'ESIC').split(' ').filter(w=>w).map(w=>w[0]).join('').substring(0,5)||'ESIC';
+  document.getElementById('app-logo-el').textContent=abbr;
+  document.getElementById('app-title-el').textContent=(o.name||'ARMO')+' — Complaint Management System';
+  document.getElementById('app-sub-el').textContent='ESIC'+(o.city?' | '+o.city:'')+(o.code?' | '+o.code:'');
+  const av=document.getElementById('hdr-avatar');
+  const pic=CU.profilePic;
+  if(pic){av.innerHTML=`<img src="${pic}">`;}
+  else{av.textContent=(CU.name||'?').charAt(0).toUpperCase();}
+  document.getElementById('hdr-name').textContent=CU.name;
+}
+
+function adjustNav(){
+  const r=CU.role;
+  document.getElementById('nav-new').style.display=(r==='user'||r==='admin')?'flex':'none';
+  document.getElementById('nav-approvals').style.display=(r==='admin')?'flex':'none';
+  document.getElementById('nav-contractor').style.display=(r==='contractor')?'flex':'none';
+  document.getElementById('nav-reg').style.display=(r==='admin')?'flex':'none';
+  document.getElementById('nav-settings').style.display=(r==='admin')?'flex':'none';
+}
+
+function fillDepts(ids){
+  const opts='<option value="">-- Select --</option>'+APP.departments.map(d=>`<option>${d}</option>`).join('');
+  ids.forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=opts;});
+}
+
+// ================================================
+// FORGOT PASSWORD
+// ================================================
+function showForgot(){
+  document.getElementById('login-main').style.display='none';
+  document.getElementById('forgot-sec').style.display='block';
+}
+
+function backToLogin(){
+  document.getElementById('forgot-sec').style.display='none';
+  document.getElementById('login-main').style.display='block';
+  document.getElementById('forgot-step1').style.display='block';
+  document.getElementById('forgot-step2').style.display='none';
+}
+
+function sendOTP(){
+  const id=document.getElementById('fp-id').value.trim();
+  if(!id){showToast('Enter your login ID','error');return;}
+  const u=APP.users.find(x=>x.login===id);
+  if(!u){showToast('Login ID not found','error');return;}
+  document.getElementById('forgot-step1').style.display='none';
+  document.getElementById('forgot-step2').style.display='block';
+  showToast('OTP sent! (Demo OTP: 1234)','info');
+}
+
+function otpNext(el,nextId){
+  if(el.value.length===1&&nextId){document.getElementById(nextId).focus();}
+}
+
+function resetPassword(){
+  const otp=[1,2,3,4].map(i=>document.getElementById('otp'+i).value).join('');
+  if(otp!=='1234'){showToast('Invalid OTP. Use 1234','error');return;}
+  const np=document.getElementById('fp-newpass').value;
+  const cp=document.getElementById('fp-confpass').value;
+  if(!np||np!==cp){showToast('Passwords do not match','error');return;}
+  if(np.length<6){showToast('Password must be at least 6 characters','error');return;}
+  const id=document.getElementById('fp-id').value.trim();
+  const u=APP.users.find(x=>x.login===id);
+  if(u){u.pass=np;SA();showToast('Password reset successfully! Please login.','success');backToLogin();}
+}
+
+// ================================================
+// NAV
+// ================================================
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  const map={dashboard:renderDashboard,complaints:renderComplaints,approvals:renderApprovals,'contractor-view':renderContractorView,registrations:renderRegistrations,reports:renderReports,settings:renderSettings,profile:renderProfile};
+  if(map[id])map[id]();
+}
+
+// ================================================
+// DASHBOARD
+// ================================================
+function renderDashboard(){
+  const C=APP.complaints;
+  const total=C.length,pend=C.filter(c=>c.status==='Pending').length,prog=C.filter(c=>c.status==='In Progress').length,closed=C.filter(c=>c.status==='Verified & Closed').length,od=getOverdue().length;
+  document.getElementById('metric-grid').innerHTML=`
+    <div class="metric-card mc-blue"><div class="metric-icon">📋</div><div><div class="metric-val">${total}</div><div class="metric-lbl">Total Complaints</div></div></div>
+    <div class="metric-card mc-orange"><div class="metric-icon">⏳</div><div><div class="metric-val">${pend}</div><div class="metric-lbl">Pending</div></div></div>
+    <div class="metric-card mc-blue"><div class="metric-icon">🔧</div><div><div class="metric-val">${prog}</div><div class="metric-lbl">In Progress</div></div></div>
+    <div class="metric-card mc-green"><div class="metric-icon">✅</div><div><div class="metric-val">${closed}</div><div class="metric-lbl">Verified & Closed</div></div></div>`;
+  if(od>0)document.getElementById('metric-grid').innerHTML+=`<div class="metric-card mc-red"><div class="metric-icon">⚠️</div><div><div class="metric-val">${od}</div><div class="metric-lbl">Overdue</div></div></div>`;
+  const cats=['Civil','Electrical','Mechanical','Miscellaneous'];
+  const cc={Civil:'#534AB7',Electrical:'#c26a00',Mechanical:'#1e7d45',Miscellaneous:'#1a5fa8'};
+  document.getElementById('cat-bd').innerHTML=total?cats.map(cat=>{const n=C.filter(c=>c.category===cat).length;return n?`<div class="pbar-wrap"><div class="pbar-lbl"><span>${cat}</span><span style="font-weight:600">${n}</span></div><div class="pbar"><div class="pbar-fill" style="width:${Math.round(n/total*100)}%;background:${cc[cat]}"></div></div></div>`:''}).join(''):'<div style="font-size:12.5px;color:var(--gray4);padding:8px">No complaints yet.</div>';
+  const pc={Urgent:'#b52b2b',Mild:'#c26a00','Time Taking':'#1a5fa8'};
+  document.getElementById('pri-bd').innerHTML=total?['Urgent','Mild','Time Taking'].map(p=>{const n=C.filter(c=>c.priority===p).length;return n?`<div class="pbar-wrap"><div class="pbar-lbl"><span>${p}</span><span style="font-weight:600">${n}</span></div><div class="pbar"><div class="pbar-fill" style="width:${Math.round(n/total*100)}%;background:${pc[p]}"></div></div></div>`:''}).join(''):'<div style="font-size:12.5px;color:var(--gray4);padding:8px">No complaints yet.</div>';
+  document.getElementById('recent-cc').innerHTML=C.length?C.slice().reverse().slice(0,5).map(c=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray2);gap:8px"><div><div style="font-size:11px;font-weight:700;color:var(--blue)">${c.id}</div><div style="font-size:12.5px">${c.dept} — ${c.desc.substring(0,45)}...</div><div style="font-size:11px;color:var(--gray4)">${c.date}</div></div><span class="badge b-${c.status.toLowerCase().replace(/ &? ?/g,'')}">${c.status}</span></div>`).join(''):'<div style="font-size:12.5px;color:var(--gray4);padding:10px">No complaints yet.</div>';
+  const cons=APP.users.filter(u=>u.role==='contractor');
+  document.getElementById('con-perf').innerHTML=cons.length?cons.map(con=>{const asgn=C.filter(c=>c.contractor===con.name).length;const done=C.filter(c=>c.contractor===con.name&&(c.status==='Verified & Closed'||c.status==='Completed')).length;const rate=asgn?Math.round(done/asgn*100):0;return`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--gray2)"><div style="font-size:12.5px;font-weight:500;flex:1">${con.name}</div><div style="flex:2"><div class="pbar"><div class="pbar-fill" style="width:${rate}%;background:var(--green)"></div></div></div><span style="font-size:12px;font-weight:600;color:var(--green);min-width:36px;text-align:right">${rate}%</span><span style="font-size:11px;color:var(--gray4)">${asgn} jobs</span></div>`;}).join(''):'<div style="font-size:12.5px;color:var(--gray4);padding:10px">No contractors setup. Go to Settings → Add Account.</div>';
+  const odL=getOverdue();
+  document.getElementById('overdue-sec').innerHTML=odL.length?odL.map(c=>`<div class="overdue-alert">⚠️ <strong>${c.id}</strong> — ${c.dept}: ${c.desc.substring(0,50)}... | Deadline: ${c.deadline} | ${c.priority}<button class="btn btn-sm" style="margin-left:auto" onclick="openDetail('${c.id}')">View</button></div>`).join(''):'<div style="font-size:13px;color:var(--green);padding:8px">✅ No overdue complaints.</div>';
+}
+
+function getOverdue(){
+  const t=new Date().toISOString().split('T')[0];
+  return APP.complaints.filter(c=>c.deadline&&c.deadline<t&&c.status!=='Verified & Closed'&&c.status!=='Completed');
+}
+
+// ================================================
+// COMPLAINTS LIST
+// ================================================
+function renderComplaints(){
+  const s=(document.getElementById('cf-search')||{}).value||'';
+  const st=(document.getElementById('cf-status')||{}).value||'';
+  const cat=(document.getElementById('cf-cat')||{}).value||'';
+  const pri=(document.getElementById('cf-pri')||{}).value||'';
+  const today=new Date().toISOString().split('T')[0];
+  let data=APP.complaints.filter(c=>(!s||(c.id+c.dept+c.desc+c.room+c.block).toLowerCase().includes(s.toLowerCase()))&&(!st||c.status===st)&&(!cat||c.category===cat)&&(!pri||c.priority===pri));
+  if(CU.role==='contractor')data=data.filter(c=>c.contractor===CU.name);
+  document.getElementById('complaints-list').innerHTML=data.length?data.slice().reverse().map(c=>{
+    const od=c.deadline&&c.deadline<today&&c.status!=='Verified & Closed'&&c.status!=='Completed';
+    return`<div class="cc">
+      <div class="cc-header"><div><div class="cc-id">${c.id}${od?' <span class="badge b-urgent">⚠ OVERDUE</span>':''}</div><div class="cc-desc">${c.dept} — ${c.block}, ${c.room}</div><div style="font-size:12.5px;color:var(--gray5);margin-top:4px">${c.desc}</div></div><span class="badge b-${c.status.toLowerCase().replace(/ &? ?/g,'')}">${c.status}</span></div>
+      <div class="cc-meta"><span>📁 <span class="badge b-${c.category.toLowerCase()}">${c.category}</span></span><span>⚡ <span class="badge b-${c.priority.toLowerCase().replace(' ','')}">${c.priority}</span></span><span>📅 ${c.date}</span><span>⏰ Due: ${c.deadline||'—'}</span><span>👤 ${c.by}</span>${c.contractor?`<span>🔧 ${c.contractor}</span>`:''}</div>
+      <div class="cc-actions">
+        <button class="btn btn-sm btn-primary" onclick="openDetail('${c.id}')">📄 View Details</button>
+        ${CU.role==='admin'&&c.status==='Pending'?`<button class="btn btn-sm btn-warn" onclick="openAssign('${c.id}')">📌 Assign</button>`:''}
+        ${CU.role==='admin'&&c.status==='Completed'?`<button class="btn btn-sm btn-success" onclick="verifyClose('${c.id}')">✅ Verify & Close</button><button class="btn btn-sm btn-danger" onclick="rejectWork('${c.id}')">✖ Reject</button>`:''}
+        ${CU.role==='contractor'&&c.status==='In Progress'&&c.contractor===CU.name?`<button class="btn btn-sm btn-success" onclick="openProgress('${c.id}')">📊 Update Progress</button>`:''}
+        <button class="btn btn-sm" onclick="printComplaint('${c.id}')">🖨 Print</button>
+      </div>
+    </div>`;
+  }).join(''):'<div style="padding:30px;text-align:center;color:var(--gray4)">No complaints found.</div>';
+}
+
+// ================================================
+// DETAIL MODAL
+// ================================================
+function openDetail(id){
+  const c=APP.complaints.find(x=>x.id===id);if(!c)return;
+  ACI=id;
+  const today=new Date().toISOString().split('T')[0];
+  const od=c.deadline&&c.deadline<today&&c.status!=='Verified & Closed';
+  document.getElementById('dm-title').textContent=c.id+' — '+c.dept;
+  document.getElementById('dm-body').innerHTML=`
+    <div class="steps">
+      <div class="step ${['Pending','In Progress','Completed','Verified & Closed'].includes(c.status)?'done':''}">📝<br>Lodged</div>
+      <div class="step ${['In Progress','Completed','Verified & Closed'].includes(c.status)?'done':c.status==='Pending'?'act':''}">📌<br>Assigned</div>
+      <div class="step ${['Completed','Verified & Closed'].includes(c.status)?'done':c.status==='In Progress'?'act':''}">🔧<br>In Progress</div>
+      <div class="step ${c.status==='Verified & Closed'?'done':c.status==='Completed'?'act':''}">✅<br>Verified</div>
+      <div class="step ${c.status==='Verified & Closed'?'done':''}">🔒<br>Closed</div>
+    </div>
+    <div class="g2" style="gap:10px;margin-bottom:14px;font-size:12.5px">
+      <div><strong>Category:</strong> <span class="badge b-${c.category.toLowerCase()}">${c.category}</span></div>
+      <div><strong>Priority:</strong> <span class="badge b-${c.priority.toLowerCase().replace(' ','')}">${c.priority}</span></div>
+      <div><strong>Status:</strong> ${c.status}${od?' ⚠️ OVERDUE':''}</div>
+      <div><strong>Deadline:</strong> <span style="color:${od?'var(--red)':'inherit'}">${c.deadline||'—'}</span></div>
+      <div><strong>Department:</strong> ${c.dept}</div>
+      <div><strong>Location:</strong> ${c.block}, ${c.room}</div>
+      <div><strong>Filed by:</strong> ${c.by}</div>
+      <div><strong>Contact:</strong> ${c.contact||'—'}</div>
+      ${c.contractor?`<div><strong>Contractor:</strong> ${c.contractor}</div>`:''}
+      ${c.materials?`<div><strong>Materials Used:</strong> ${c.materials}</div>`:''}
+    </div>
+    <div style="background:var(--gray);padding:10px;border-radius:6px;margin-bottom:12px;font-size:12.5px"><strong>Description:</strong><br>${c.desc}</div>
+    ${c.contractorRemarks?`<div style="background:var(--green-light);padding:10px;border-radius:6px;margin-bottom:12px;font-size:12.5px"><strong>Work Done:</strong><br>${c.contractorRemarks}</div>`:''}
+    ${c.photos&&c.photos.length?`<div style="margin-bottom:12px"><div style="font-size:12px;font-weight:600;color:var(--gray4);margin-bottom:6px">📷 ${c.photos.length} Photo(s) Attached</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${c.photos.map((_,i)=>`<div style="aspect-ratio:1;background:var(--gray2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;border:1px solid var(--border)">🖼️</div>`).join('')}</div></div>`:''}
+    <div style="font-size:12px;font-weight:600;color:var(--gray4);margin-bottom:8px">📅 Status Timeline</div>
+    <div class="tl">${(c.timeline||[]).map(t=>`<div class="tl-item"><div class="tl-dot ${t.type||'done'}"></div><div style="font-size:10.5px;color:var(--gray4)">${t.date}</div><div style="font-size:12.5px;font-weight:500">${t.action}</div><div style="font-size:11px;color:var(--gray4)">— ${t.by}</div></div>`).join('')}</div>`;
+  let f=`<button class="btn btn-sm" onclick="printComplaint('${id}')">🖨 Print</button>`;
+  if(CU.role==='admin'){
+    if(c.status==='Pending')f+=`<button class="btn btn-sm btn-warn" onclick="closeModal('detail-modal');openAssign('${id}')">📌 Assign</button>`;
+    if(c.status==='Completed')f+=`<button class="btn btn-sm btn-success" onclick="verifyClose('${id}')">✅ Verify & Close</button><button class="btn btn-sm btn-danger" onclick="rejectWork('${id}')">✖ Reject</button>`;
+  }
+  if(CU.role==='contractor'&&c.status==='In Progress'&&c.contractor===CU.name)f+=`<button class="btn btn-sm btn-primary" onclick="closeModal('detail-modal');openProgress('${id}')">📊 Update</button>`;
+  document.getElementById('dm-footer').innerHTML=f;
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+// ================================================
+// ASSIGN
+// ================================================
+function openAssign(id){
+  ACI=id;
+  const cons=APP.users.filter(u=>u.role==='contractor');
+  document.getElementById('am-con').innerHTML='<option value="">-- Select Contractor --</option>'+cons.map(c=>`<option value="${c.name}">${c.name}${c.cat?' ('+c.cat+')':''}</option>`).join('');
+  closeModal('detail-modal');
+  document.getElementById('assign-modal').classList.add('open');
+}
+
+function confirmAssign(){
+  const c=APP.complaints.find(x=>x.id===ACI);if(!c)return;
+  const con=document.getElementById('am-con').value;
+  const pri=document.getElementById('am-pri').value;
+  const rem=document.getElementById('am-rem').value;
+  if(!con){showToast('Please select a contractor','error');return;}
+  c.contractor=con;c.priority=pri;c.status='In Progress';
+  const days=DL[pri]||7;
+  const d=new Date(c.date);d.setDate(d.getDate()+days);
+  c.deadline=d.toISOString().split('T')[0];
+  if(rem)c.contractorRemarks=rem;
+  c.timeline.push({date:td(),action:`Assigned to ${con} | Priority: ${pri} | Deadline: ${c.deadline}`,by:CU.name,type:'done'});
+  SA();addNotif('📌',`${c.id} assigned to ${con}`);logAct('Assigned',c.id,`To ${con}, ${pri}`);
+  closeModal('assign-modal');showToast(`Assigned to ${con}, deadline: ${c.deadline}`,'success');
+  renderApprovals();renderDashboard();
+}
+
+// ================================================
+// PROGRESS
+// ================================================
+function openProgress(id){ACI=id;document.getElementById('progress-modal').classList.add('open');}
+
+function confirmProgress(){
+  const c=APP.complaints.find(x=>x.id===ACI);if(!c)return;
+  const st=document.getElementById('pm-status').value;
+  const rem=document.getElementById('pm-rem').value;
+  const mat=document.getElementById('pm-mat').value;
+  const hasPhoto=document.getElementById('pm-photo').files.length>0;
+  c.status=st;if(rem)c.contractorRemarks=rem;if(mat)c.materials=mat;
+  if(!c.photos)c.photos=[];if(hasPhoto)c.photos.push(true);
+  c.timeline.push({date:td(),action:st==='Completed'?'Work completed, photos uploaded':'Progress: '+rem.substring(0,50),by:CU.name,type:st==='Completed'?'done':'act'});
+  SA();if(st==='Completed')addNotif('🔔',`${c.id} completed — awaiting verification`);
+  logAct('Progress Updated',c.id,st);closeModal('progress-modal');showToast('Update saved','success');
+  renderContractorView();renderDashboard();
+}
+
+function verifyClose(id){
+  const c=APP.complaints.find(x=>x.id===id);if(!c)return;
+  c.status='Verified & Closed';
+  c.timeline.push({date:td(),action:'Verified & Closed by '+CU.name,by:CU.name,type:'done'});
+  SA();addNotif('✅',`${c.id} verified & closed`);logAct('Verified & Closed',id,'By '+CU.name);
+  closeModal('detail-modal');showToast('Complaint closed ✅','success');renderComplaints();renderDashboard();
+}
+
+function rejectWork(id){
+  const c=APP.complaints.find(x=>x.id===id);if(!c)return;
+  c.status='In Progress';
+  c.timeline.push({date:td(),action:'Work rejected — sent back for redo',by:CU.name,type:'rej'});
+  SA();logAct('Work Rejected',id,'Sent back to contractor');
+  closeModal('detail-modal');showToast('Work rejected and sent back','error');renderComplaints();
+}
+
+// ================================================
+// APPROVALS
+// ================================================
+function renderApprovals(){
+  const pend=APP.complaints.filter(c=>c.status==='Pending');
+  const comp=APP.complaints.filter(c=>c.status==='Completed');
+  let h='';
+  if(pend.length){
+    h+=`<div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--orange)">⏳ Pending Assignment (${pend.length})</div>`;
+    h+=pend.map(c=>`<div class="cc"><div class="cc-header"><div><div class="cc-id">${c.id}</div><div class="cc-desc">${c.dept} — ${c.block}, ${c.room}</div><div style="font-size:12.5px;margin-top:4px">${c.desc}</div></div><span class="badge b-${c.category.toLowerCase()}">${c.category}</span></div><div class="cc-meta"><span>📅 ${c.date}</span><span>👤 ${c.by}</span></div><div class="cc-actions"><button class="btn btn-sm btn-primary" onclick="openDetail('${c.id}')">📄 View</button><button class="btn btn-sm btn-warn" onclick="openAssign('${c.id}')">📌 Assign Contractor</button></div></div>`).join('');
+  }
+  if(comp.length){
+    h+=`<div style="font-size:13px;font-weight:700;margin:16px 0 10px;color:var(--blue)">🔍 Completed — Awaiting Verification (${comp.length})</div>`;
+    h+=comp.map(c=>`<div class="cc" style="border-left:3px solid var(--green)"><div class="cc-header"><div><div class="cc-id">${c.id}</div><div class="cc-desc">${c.dept} — Work by ${c.contractor}</div><div style="font-size:12.5px;margin-top:4px">${c.contractorRemarks||c.desc}</div></div><span class="badge b-completed">Completed</span></div><div class="cc-actions"><button class="btn btn-sm btn-primary" onclick="openDetail('${c.id}')">📄 View Details & Photos</button><button class="btn btn-sm btn-success" onclick="verifyClose('${c.id}')">✅ Verify & Close</button><button class="btn btn-sm btn-danger" onclick="rejectWork('${c.id}')">✖ Reject Work</button></div></div>`).join('');
+  }
+  if(!h)h='<div style="padding:30px;text-align:center;color:var(--gray4)">✅ No pending actions.</div>';
+  document.getElementById('approval-list').innerHTML=h;
+}
+
+// ================================================
+// CONTRACTOR VIEW
+// ================================================
+function renderContractorView(){
+  const mine=APP.complaints.filter(c=>c.contractor===CU.name&&(c.status==='In Progress'||c.status==='Pending'));
+  document.getElementById('contractor-jobs').innerHTML=mine.length?mine.map(c=>`<div class="cc"><div class="cc-header"><div><div class="cc-id">${c.id}</div><div class="cc-desc">${c.dept} — ${c.block}, ${c.room}</div><div style="font-size:12.5px;margin-top:4px">${c.desc}</div></div><div style="text-align:right"><span class="badge b-${c.priority.toLowerCase().replace(' ','')}">${c.priority}</span><br><span style="font-size:11px;color:var(--gray4)">Due: ${c.deadline||'—'}</span></div></div><div class="cc-meta"><span>📁 ${c.category}</span><span>📅 ${c.date}</span></div><div class="cc-actions"><button class="btn btn-sm btn-primary" onclick="openDetail('${c.id}')">📄 View</button><button class="btn btn-sm btn-success" onclick="openProgress('${c.id}')">📊 Update Progress</button></div></div>`).join(''):'<div style="padding:30px;text-align:center;color:var(--gray4)">No active assignments.</div>';
+}
+
+// ================================================
+// REGISTRATIONS
+// ================================================
+function renderRegistrations(){
+  const p=APP.registrations.filter(r=>r.status==='Pending').length;
+  document.getElementById('reg-pending-lbl').textContent=p?p+' pending approval':'';
+  document.getElementById('reg-list').innerHTML=APP.registrations.length?`<div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Emp ID</th><th>Department</th><th>Designation</th><th>Mobile</th><th>Requested Login</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody>${APP.registrations.map(r=>`<tr><td style="font-weight:700;color:var(--blue)">${r.id}</td><td>${r.name}</td><td>${r.empid||'—'}</td><td>${r.dept}</td><td>${r.desig||'—'}</td><td>${r.mob}</td><td>${r.lid||'—'}</td><td>${r.date}</td><td><span class="badge b-${r.status==='Pending'?'pending':r.status==='Approved'?'closed':'rejected'}">${r.status}</span></td><td style="display:flex;gap:4px">${r.status==='Pending'?`<button class="btn btn-xs btn-success" onclick="approveReg('${r.id}')">✅ Approve</button><button class="btn btn-xs btn-danger" onclick="rejectReg('${r.id}')">✖ Reject</button>`:'<span style="color:var(--green);font-size:12px">Done</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<div style="padding:20px;text-align:center;color:var(--gray4)">No registration requests yet.</div>';
+}
+
+function approveReg(id){
+  const r=APP.registrations.find(x=>x.id===id);if(!r)return;
+  r.status='Approved';
+  const newU={name:r.name,login:r.lid||r.empid||r.name.toLowerCase().replace(/ /g,'.'),pass:'esic@1234',role:'user',desig:r.desig,mobile:r.mob};
+  APP.users.push(newU);SA();
+  showToast(`${r.name} approved. Login: ${newU.login} | Pass: esic@1234`,'success');renderRegistrations();
+}
+
+function rejectReg(id){
+  const r=APP.registrations.find(x=>x.id===id);if(r){r.status='Rejected';SA();showToast('Registration rejected','error');renderRegistrations();}
+}
+
+function openRegisterModal(){
+  fillDepts(['rm-dept']);
+  document.getElementById('register-modal').classList.add('open');
+}
+
+function submitReg(){
+  const name=document.getElementById('rm-name').value.trim();
+  const empid=document.getElementById('rm-empid').value.trim();
+  const dept=document.getElementById('rm-dept').value;
+  const mob=document.getElementById('rm-mob').value.trim();
+  if(!name||!dept||!mob){showToast('Name, Department and Mobile are required','error');return;}
+  const id='REG-'+String(APP.registrations.length+1).padStart(3,'0');
+  APP.registrations.push({id,name,empid,dept,desig:document.getElementById('rm-desig').value,mob,lid:document.getElementById('rm-lid').value,date:td(),status:'Pending'});
+  SA();addNotif('👥','New registration request: '+name);
+  closeModal('register-modal');showToast('Request submitted. Awaiting Admin approval.','info');
+}
+
+// ================================================
+// NEW COMPLAINT
+// ================================================
+function submitComplaint(){
+  const cat=document.getElementById('nc-cat').value;
+  const dept=document.getElementById('nc-dept').value;
+  const block=document.getElementById('nc-block').value.trim();
+  const room=document.getElementById('nc-room').value.trim();
+  const desc=document.getElementById('nc-desc').value.trim();
+  const pri=document.getElementById('nc-pri').value;
+  const contact=document.getElementById('nc-contact').value;
+  const hasPhoto=document.getElementById('nc-photo').files.length>0;
+  if(!cat||!dept||!block||!room||!desc){showToast('Please fill all required fields (*)','error');return;}
+  const num=String(APP.nextId).padStart(3,'0');APP.nextId++;
+  const id=`ARMO-${new Date().getFullYear()}-${num}`;
+  APP.complaints.unshift({id,dept,block,room,category:cat,desc,status:'Pending',priority:pri,date:td(),deadline:'',by:CU.name,contact,contractor:'',contractorRemarks:'',materials:'',photos:hasPhoto?[true]:[],timeline:[{date:td(),action:'Complaint lodged',by:CU.name,type:'done'}]});
+  SA();addNotif('🆕',`New complaint ${id} — ${cat}, ${dept}`);logAct('Complaint Lodged',id,'Cat: '+cat);
+  showToast('Complaint '+id+' submitted successfully!','success');clearCF();renderDashboard();
+}
+
+function clearCF(){
+  ['nc-cat','nc-dept','nc-block','nc-room','nc-desc','nc-contact'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('nc-pri').value='Mild';
+  document.getElementById('nc-photo-lbl').textContent='Click to upload photo';
+  document.getElementById('nc-photo').value='';
+}
+
+// ================================================
+// REPORTS
+// ================================================
+function renderReports(){
+  const C=APP.complaints;
+  const depts={};C.forEach(c=>{if(!depts[c.dept])depts[c.dept]={t:0,cl:0};depts[c.dept].t++;if(c.status==='Verified & Closed')depts[c.dept].cl++;});
+  document.getElementById('rpt-dept').innerHTML=Object.entries(depts).sort((a,b)=>b[1].t-a[1].t).map(([d,v])=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--gray2);font-size:12.5px"><span>${d}</span><span style="color:var(--gray4)">${v.t} total | <span style="color:var(--green)">${v.cl} closed</span></span></div>`).join('')||'<div style="color:var(--gray4);font-size:12.5px;padding:8px">No data</div>';
+  document.getElementById('rpt-cat').innerHTML=['Civil','Electrical','Mechanical','Miscellaneous'].map(cat=>{const n=C.filter(c=>c.category===cat).length;const cl=C.filter(c=>c.category===cat&&c.status==='Verified & Closed').length;return n?`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--gray2);font-size:12.5px"><span>${cat}</span><span>${n} total | <span style="color:var(--green)">${cl} closed</span></span></div>`:''}).join('')||'<div style="color:var(--gray4);font-size:12.5px;padding:8px">No data</div>';
+  document.getElementById('rpt-pri').innerHTML=['Urgent','Mild','Time Taking'].map(p=>{const n=C.filter(c=>c.priority===p).length;const od=getOverdue().filter(c=>c.priority===p).length;return n?`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--gray2);font-size:12.5px"><span>${p}</span><span>${n}${od?` | <span style="color:var(--red)">${od} overdue</span>`:''}</span></div>`:''}).join('')||'<div style="color:var(--gray4);font-size:12.5px;padding:8px">No data</div>';
+}
+
+// ================================================
+// SETTINGS
+// ================================================
+function renderSettings(){
+  if(CU.role!=='admin'){document.getElementById('page-settings').innerHTML='<div class="card"><p style="color:var(--gray4)">Settings is accessible to Admin/Engineer only.</p></div>';return;}
+  const o=APP.office;
+  document.getElementById('set-oname').value=o.name||'';
+  document.getElementById('set-city').value=o.city||'';
+  document.getElementById('set-code').value=o.code||'';
+  document.getElementById('set-phone').value=o.phone||'';
+  document.getElementById('set-email').value=o.email||'';
+  renderSettingsUsers();renderSettingsDepts();
+}
+
+function renderSettingsUsers(){
+  const el=document.getElementById('settings-users');if(!el)return;
+  el.innerHTML=APP.users.map((u,i)=>`<div class="user-card">
+    <div class="u-avatar" style="background:${u.role==='admin'?'#e8f0fb':u.role==='contractor'?'#fff3e0':u.role==='officer'?'#f0ebff':'#e6f5ec'};color:${u.role==='admin'?'#1a5fa8':u.role==='contractor'?'#c26a00':u.role==='officer'?'#5b3a9e':'#1e7d45'};font-size:18px">${u.profilePic?`<img src="${u.profilePic}">`:RI[u.role]||'👤'}</div>
+    <div style="flex:1"><div style="font-size:13px;font-weight:600">${u.name} <span class="badge b-${u.role}">${RL[u.role]||u.role}</span></div>
+    <div style="font-size:11px;color:var(--gray4)">Login: ${u.login} | Pass: ${u.pass}${u.desig?' | '+u.desig:''}</div></div>
+    <button class="btn btn-danger btn-xs" onclick="deleteUser(${i})">🗑️</button>
+  </div>`).join('');
+}
+
+function renderSettingsDepts(){
+  const el=document.getElementById('settings-depts');if(!el)return;
+  el.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:6px">${APP.departments.map((d,i)=>`<div style="display:inline-flex;align-items:center;gap:4px;background:var(--gray);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12.5px">${d}<button onclick="APP.departments.splice(${i},1);SA();fillDepts(['nc-dept','rm-dept']);renderSettingsDepts()" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:12px">✕</button></div>`).join('')}</div>`;
+}
+
+function saveOffice(){
+  APP.office={name:document.getElementById('set-oname').value,city:document.getElementById('set-city').value,code:document.getElementById('set-code').value,phone:document.getElementById('set-phone').value,email:document.getElementById('set-email').value};
+  SA();updateHeader();showToast('Office info saved ✅','success');
+}
+
+function addUserSettings(){
+  const name=document.getElementById('sa-name').value.trim();
+  const login=document.getElementById('sa-login').value.trim();
+  const pass=document.getElementById('sa-pass').value.trim();
+  const role=document.getElementById('sa-role').value;
+  if(!name||!login||!pass){showToast('Name, Login ID and Password are required','error');return;}
+  if(APP.users.find(u=>u.login===login)){showToast('Login ID already in use','error');return;}
+  APP.users.push({name,login,pass,role,desig:document.getElementById('sa-desig').value.trim(),mobile:document.getElementById('sa-mob').value.trim()});
+  SA();renderSettingsUsers();
+  ['sa-name','sa-login','sa-pass','sa-desig','sa-mob'].forEach(id=>document.getElementById(id).value='');
+  showToast(name+' account created','success');
+}
+
+function deleteUser(i){
+  if(APP.users[i]&&APP.users[i].login===CU.login){showToast('Cannot delete your own account','error');return;}
+  if(confirm('Delete account: '+APP.users[i].name+'?')){APP.users.splice(i,1);SA();renderSettingsUsers();showToast('Account deleted','success');}
+}
+
+function addDeptSettings(){
+  const v=document.getElementById('set-ndept').value.trim();
+  if(!v){return;}if(APP.departments.includes(v)){showToast('Already exists','error');return;}
+  APP.departments.push(v);SA();fillDepts(['nc-dept','rm-dept']);renderSettingsDepts();
+  document.getElementById('set-ndept').value='';showToast(v+' department added','success');
+}
+
+function confirmReset(){
+  if(confirm('ALL DATA WILL BE DELETED permanently. Are you sure?')){if(confirm('Last confirmation — reset everything?')){localStorage.clear();location.reload();}}}
+
+// ================================================
+// PROFILE
+// ================================================
+function renderProfile(){
+  if(!CU)return;
+  const pp=document.getElementById('profile-pic-big');
+  if(CU.profilePic){pp.innerHTML=`<img src="${CU.profilePic}">`;}
+  else{document.getElementById('pp-initials').textContent=(CU.name||'?').charAt(0).toUpperCase();}
+  document.getElementById('pf-name').value=CU.name||'';
+  document.getElementById('pf-desig').value=CU.desig||'';
+  document.getElementById('pf-mob').value=CU.mobile||'';
+  document.getElementById('pf-email').value=CU.email||'';
+  document.getElementById('pf-curpass').value='';
+  document.getElementById('pf-newpass').value='';
+}
+
+function saveProfile(){
+  const name=document.getElementById('pf-name').value.trim();
+  const curpass=document.getElementById('pf-curpass').value;
+  const newpass=document.getElementById('pf-newpass').value;
+  if(!name){showToast('Name cannot be empty','error');return;}
+  if(newpass){
+    if(curpass!==CU.pass){showToast('Current password is incorrect','error');return;}
+    if(newpass.length<6){showToast('New password must be at least 6 characters','error');return;}
+    CU.pass=newpass;
+  }
+  CU.name=name;CU.desig=document.getElementById('pf-desig').value;CU.mobile=document.getElementById('pf-mob').value;CU.email=document.getElementById('pf-email').value;
+  const idx=APP.users.findIndex(u=>u.login===CU.login);
+  if(idx>=0)APP.users[idx]=CU;
+  SA();updateHeader();showToast('Profile saved ✅','success');
+}
+
+function uploadProfilePic(input){
+  if(!input.files.length)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    CU.profilePic=e.target.result;
+    const idx=APP.users.findIndex(u=>u.login===CU.login);
+    if(idx>=0)APP.users[idx].profilePic=e.target.result;
+    SA();updateHeader();renderProfile();showToast('Profile photo updated','success');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+// ================================================
+// EXPORT / PRINT
+// ================================================
+function getCSV(data){
+  const h=['ID','Dept','Block','Room','Category','Description','Status','Priority','Date','Deadline','Filed By','Contractor','Materials','Work Remarks'];
+  const rows=data.map(c=>[c.id,c.dept,c.block,c.room,c.category,`"${(c.desc||'').replace(/"/g,'""')}"`,c.status,c.priority,c.date,c.deadline||'',c.by,c.contractor||'',`"${(c.materials||'')}"`,`"${(c.contractorRemarks||'').replace(/"/g,'""')}"`].join(','));
+  return[h.join(','),...rows].join('\n');
+}
+
+function downloadCSV(){
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(getCSV(APP.complaints));
+  a.download=`ESIC_ARMO_${APP.office.name||'Complaints'}_${td()}.csv`;a.click();showToast('CSV exported','success');
+}
+
+function downloadFiltered(){
+  const st=document.getElementById('exp-st').value,from=document.getElementById('exp-from').value,to=document.getElementById('exp-to').value;
+  let data=APP.complaints.filter(c=>(!st||c.status===st)&&(!from||c.date>=from)&&(!to||c.date<=to));
+  if(!data.length){showToast('No records match the filter','error');return;}
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(getCSV(data));
+  a.download=`ESIC_ARMO_Filtered_${td()}.csv`;a.click();showToast(data.length+' records exported','success');
+}
+
+function downloadJSON(){
+  const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({office:APP.office,complaints:APP.complaints},null,2));
+  a.download=`ESIC_ARMO_${td()}.json`;a.click();showToast('JSON exported','success');
+}
+
+function downloadActivityLog(){
+  const h=['Timestamp','User','Role','Action','Complaint ID','Details'];
+  const rows=APP.activityLog.map(a=>[a.ts,a.user,a.role,a.action,a.cid,`"${a.details}"`].join(','));
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent([h.join(','),...rows].join('\n'));
+  a.download=`ESIC_ActivityLog_${td()}.csv`;a.click();
+}
+
+function printComplaint(id){
+  const c=APP.complaints.find(x=>x.id===id);if(!c)return;
+  const o=APP.office;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>ESIC ARMO - ${c.id}</title><style>body{font-family:Arial,sans-serif;font-size:13px;padding:28px;color:#222}.hdr{text-align:center;border-bottom:2px solid #1a5fa8;padding-bottom:14px;margin-bottom:18px}.hdr h1{color:#1a5fa8;font-size:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.field{margin-bottom:8px}.field label{font-size:11px;color:#888;display:block}.sec{margin-bottom:14px;padding:12px;border:1px solid #ddd;border-radius:6px}.tl{margin-bottom:8px;padding-left:12px;border-left:2px solid #1a5fa8}.footer{margin-top:24px;border-top:1px solid #ddd;padding-top:10px;display:flex;justify-content:space-between;font-size:11px;color:#888}@media print{.np{display:none}}</style></head><body>
+  <div class="hdr"><div style="font-size:22px;font-weight:800;color:#1a5fa8">${(o.name||'ESIC').split(' ').map(w=>w[0]).join('')}</div><h1>${o.name||'ESIC ARMO'} — ARMO Complaint Management System</h1><p>${o.city||''}${o.code?' | '+o.code:''}</p></div>
+  <div class="sec"><h3 style="color:#1a5fa8;margin-bottom:10px">Complaint: ${c.id}</h3><div class="grid"><div class="field"><label>Department</label><strong>${c.dept}</strong></div><div class="field"><label>Location</label><strong>${c.block}, ${c.room}</strong></div><div class="field"><label>Category</label><strong>${c.category}</strong></div><div class="field"><label>Priority</label><strong>${c.priority}</strong></div><div class="field"><label>Date Filed</label><strong>${c.date}</strong></div><div class="field"><label>Deadline</label><strong>${c.deadline||'Not set'}</strong></div><div class="field"><label>Filed By</label><strong>${c.by}</strong></div><div class="field"><label>Status</label><strong>${c.status}</strong></div>${c.contractor?`<div class="field"><label>Contractor</label><strong>${c.contractor}</strong></div>`:''}${c.materials?`<div class="field"><label>Materials Used</label><strong>${c.materials}</strong></div>`:''}</div><div class="field"><label>Description</label><p>${c.desc}</p></div>${c.contractorRemarks?`<div class="field"><label>Work Done</label><p>${c.contractorRemarks}</p></div>`:''}</div>
+  <div class="sec"><h3 style="color:#1a5fa8;margin-bottom:10px">Status Timeline</h3>${(c.timeline||[]).map(t=>`<div class="tl"><strong>${t.date}</strong> — ${t.action} <em style="color:#888">by ${t.by}</em></div>`).join('')}</div>
+  <div class="footer"><span>ESIC ARMO | Printed: ${new Date().toLocaleString('en-IN')}</span><span>${c.id}</span></div>
+  <br><button class="np" onclick="window.print()" style="padding:8px 16px;background:#1a5fa8;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px">🖨 Print / Save PDF</button>
+  </body></html>`);w.document.close();
+}
+
+// ================================================
+// NOTIFICATIONS
+// ================================================
+function addNotif(icon,text){
+  APP.notifications.unshift({icon,text,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+  if(APP.notifications.length>20)APP.notifications.pop();
+  SA();renderNotifs();
+}
+
+function renderNotifs(){
+  document.getElementById('notif-list').innerHTML=APP.notifications.length?APP.notifications.map(n=>`<div class="notif-item"><span style="font-size:18px">${n.icon}</span><div><div>${n.text}</div><div style="font-size:10.5px;color:var(--gray4)">${n.time}</div></div></div>`).join(''):'<div style="padding:16px;text-align:center;font-size:12.5px;color:var(--gray4)">No notifications</div>';
+  document.getElementById('notif-dot').style.display=APP.notifications.length?'block':'none';
+}
+
+function toggleNotif(){NV=!NV;document.getElementById('notif-panel').style.display=NV?'block':'none';}
+function clearNotifs(){APP.notifications=[];SA();renderNotifs();NV=false;document.getElementById('notif-panel').style.display='none';}
+
+// ================================================
+// ACTIVITY LOG
+// ================================================
+function logAct(action,cid,details){
+  APP.activityLog.push({ts:new Date().toLocaleString('en-IN'),user:CU?CU.name:'System',role:CU?RL[CU.role]||CU.role:'System',action,cid,details});
+  if(APP.activityLog.length>500)APP.activityLog.shift();
+  SA();
+}
+
+// ================================================
+// UTILS
+// ================================================
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+document.addEventListener('click',function(e){if(NV&&!e.target.closest('.notif-btn')&&!e.target.closest('.notif-panel')){NV=false;document.getElementById('notif-panel').style.display='none';}});
+
+function handlePhoto(iid,lid){const el=document.getElementById(iid);if(el.files.length)document.getElementById(lid).textContent='✅ '+el.files[0].name;}
+
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  const c={success:'#1e7d45',error:'#b52b2b',info:'#1a5fa8'};
+  t.style.background=c[type]||c.success;
+  document.getElementById('toast-icon').textContent=type==='error'?'❌':type==='info'?'ℹ️':'✅';
+  document.getElementById('toast-msg').textContent=msg;
+  t.style.display='flex';clearTimeout(window._tt);
+  window._tt=setTimeout(()=>t.style.display='none',4000);
+}
+
+function td(){return new Date().toISOString().split('T')[0];}
+</script>
+</body>
+</html>
